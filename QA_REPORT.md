@@ -81,3 +81,63 @@ Additional checks:
 
 ## Verdict
 PASS
+
+## Independent review (2026-07-21)
+
+Adversarial second pass per `.pipeline/checklists/REVIEW.md`, run against build
+commit 55ff257 (HEAD bca4a44). Served via `python3 -m http.server 4181`; shared
+audits re-run in live browser at 375/768/1280 on all 3 pages. Audits run in the
+no-JS state (`.js` class removed) with all frozen CSS transitions cancelled via
+`document.getAnimations().forEach(a => a.cancel())` — without the cancel,
+background-tab-frozen reveal transitions hold `opacity: 0` on above-fold
+elements and silently exclude them from both auditors (observed directly:
+services.html first run checked 117 nodes / flagged 4 gradient nodes; after
+cancel, 120 / 7 — matching the builder's numbers).
+
+### Issues found and fixed (fact-check vs BUILD_BRIEF.md, claim by claim)
+
+| # | Severity | Issue | Evidence | Fix |
+|---|---|---|---|---|
+| 1 | Blocking (fabricated-fact class) | services.html shockwave note claimed "no downtime" | His own /shockwave-therapyf35c068c page says "Minimal downtime" and advises avoiding high-impact exercise for 48h after each session — "no downtime" overstates a health claim | Reworded to "non-invasive, non-surgical and generally well tolerated, with minimal downtime" (all phrases verified on his page); Allowed Facts row added to BUILD_BRIEF.md |
+| 2 | Blocking (unverified specific claim) | services.html acupuncture bullet claimed "single-use" needles | His /medical-acupuncture page says only "fine, sterile needles" — "single-use" appears nowhere | Trimmed to "Fine, sterile needles" |
+| 3 | Advisory (resolved by documentation) | "Often combined with physiotherapy treatment" not in Allowed Facts | Verified on his /medical-acupuncture page ("can be combined with other physiotherapy treatments such as manual therapy...") | Copy kept; missing Allowed Facts row added to BUILD_BRIEF.md |
+| 4 | Advisory | services.html meta description said "Transparent fees from £40" while the fee table lists £15 (Private Prescription) and £25 (Clinical Letter) items | Internal inconsistency; cheapest bookable appointment is £40 (30-min massage) | Meta reworded to "Transparent fees — appointments from £40" |
+
+All other claims on all 3 pages (incl. title/meta/alt/aria text) trace to
+Allowed Facts rows. Do Not Claim table respected: no years-of-experience
+number, no university, no award specifics or "award-winning", no named partner
+clinicians, no club/gym partnerships, zero reviews/stars/testimonials, no
+insurer logos (plain-text list, codes match /fees exactly), no invented staff.
+Fee table verified figure-by-figure against the brief (10/10 match).
+
+### Independent re-verification of blocking checks (post-fix)
+
+| Check | Result | Evidence |
+|---|---|---|
+| Upscale/broken images | PASS | 3 pages × 375/768/1280: 0 violations, 0 broken, 0 aspect mismatches, 0 notYetLoaded (index 3 imgs, services 2, contact 2 per width) |
+| jay-moore.jpg geometry | PASS | 1920×1920 native rendered 418×418 (0.22x, square-in-square cover) — zero stretch/crop distortion |
+| logo-white.png placement | PASS | Only instances are `.site-header`/`.site-footer`, both `background: var(--navy)`; confirmed visually in both screenshots |
+| Contrast audit | PASS | 0 violations: index 77(375)/76(768)/76(1280); services 120/119/119; contact 57/56/56 nodes |
+| Gradient manual check | PASS | Independent method (not the builder's): oklch-interpolated gradient color at each flagged element's worst corner via 120° axis projection + real elliptical `::before` glow alpha at that corner. All 7 flagged nodes per page pass at 375 and 1280. Worst small-text ratios: index 5.29(375)/4.74(1280), services 4.91/4.68, contact page-hero kicker 4.50 vs 4.5 (zero margin — see advisory) |
+| Links | PASS | 13 booking CTAs all exactly `https://midlandphysiotherapy.as.me/`; `tel:+441215171595` ×5; `mailto:info@midlandphysio.co.uk` ×4; internal nav resolves; only other externals are Google Fonts; no `#` placeholders (`#main`/`#fees` both resolve) |
+| Mobile 375 | PASS | documentElement scrollWidth = clientWidth = 375 on all 3 pages; element overflow sweep 0 offenders; fee tables fit without scrolling (wrapper 340/340, "Initial Assessment & Treatment" row 272/272); insurer codes 0 overflow |
+| No-JS | PASS | With `.js` removed: all `[data-reveal]` (26/29/16 per page) compute opacity 1; mobile nav `display: block` |
+| JS-on behaviour | PASS | Fresh load at 1280: 6/6 above-fold `[data-reveal]` marked `is-visible` at load (standing rule); nav toggle cycles `open` + `aria-expanded` true/false |
+| Placeholder/forms/consistency | PASS | 0 placeholder terms; 0 `<form>`/`<input>`; header/footer blocks byte-identical across pages (modulo `aria-current`) |
+| Screenshots (2, taken last) | PASS | 1 mobile (index, 375, no-JS state) + 1 desktop (index hero, 1280) — both render correctly |
+
+### Advisory (no action required)
+
+- contact.html page-hero kicker measures exactly 4.50:1 under this review's
+  worst-corner+glow method (threshold 4.5) — passes AA with zero margin. The
+  builder's axis-projection method reported 4.84. Both pass; flagging so a
+  future palette tweak doesn't tip it under.
+- Builder QA note confirmed and sharpened: audits in a non-painting tab MUST
+  cancel animations (`document.getAnimations().forEach(a => a.cancel())`)
+  after removing `.js`, or frozen reveal transitions exclude above-fold nodes
+  from both audit scripts and produce a silently-smaller sample.
+
+### Independent verdict
+PASS — with fixes #1–#4 applied in this review pass, re-audited clean.
+DO-NOT-DEPLOY / DO-NOT-CONTACT flags remain in force (referral lead; warm
+intro via James Egginton + Alex's approval required first).

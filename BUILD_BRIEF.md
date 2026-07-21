@@ -46,6 +46,8 @@ business's own website.
 | Services: physiotherapy, sports injury rehab, sports massage, shockwave therapy, medical acupuncture, manual therapy, exercise therapy, injection therapy, independent prescribing, diagnostic ultrasound imaging, taping, isokinetic testing | homepage, /why-choose-us | services |
 | Shockwave: acoustic waves; non-invasive; typical session 10–20 min; most patients improve within 4–6 sessions; NICE-approved for MSK conditions (his site's claim); treats plantar fasciitis, Achilles tendinopathy, tennis elbow, rotator cuff tendinopathy, shin splints etc. | /shockwave-therapyf35c068c | services |
 | Acupuncture: modern evidence-based adaptation of traditional acupuncture; fine sterile needles; sessions 20–30 min | /medical-acupuncture | services |
+| Shockwave: also non-surgical, generally well tolerated, "minimal downtime" (site advises avoiding high-impact exercise for 48h after each session — so never claim "no downtime") | /shockwave-therapyf35c068c (re-verified 2026-07-21, independent review) | services feature row |
+| Acupuncture: can be combined with other physiotherapy treatments (manual therapy, exercise rehab, massage) | /medical-acupuncture (re-verified 2026-07-21, independent review) | services feature row |
 | Sports massage: pre-event, post-event, maintenance formats | /sports-massagef371fbbe | services |
 | Fees — Physiotherapy: Assessment Only £55; Initial Assessment & Treatment £75; Treatment Session £50; Extended Treatment Session £60; Clinical Letter £25; Private Prescription £15 | /fees | services fee table |
 | Fees — Shockwave: Initial Assessment & Treatment £65; Treatment Session £55 | /fees | services fee table |
