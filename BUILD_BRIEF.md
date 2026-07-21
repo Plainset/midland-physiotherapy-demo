@@ -85,9 +85,9 @@ business's own website.
 - Risk notes: photo-sparse build — typography/colour-led design, no stock substitutes. Logo is white-text variant: only usable on dark backgrounds; site header must be dark or use text wordmark. Booking CTA → https://midlandphysiotherapy.as.me/ everywhere. £-heavy fee table needs tabular-nums + real-content overflow checks (longest string: "Initial Assessment & Treatment"). Insurer codes are long tokens — overflow-wrap: anywhere on that block.
 
 ## Builder QA
-- Contrast:
-- Upscale mobile:
-- Upscale tablet:
-- Upscale desktop:
-- Broken images:
-- Manual checks:
+- Contrast: PASS — 0 violations on all 3 pages (76/120/56 nodes at 1280px; re-run at 375px: 77/120/57). 7 gradient-backed nodes per gradient page verified numerically via stop-interpolation probe; worst case 4.84:1 vs 4.5 threshold. 4 real violations found and fixed during build (header Book Now specificity, hero chips alpha bg, on-gradient kicker, fee-table thead price color) — see QA_REPORT.md Fixed Verification.
+- Upscale mobile: PASS — 375px, 0 violations / 0 broken (index 3 imgs, services 2, contact 2)
+- Upscale tablet: PASS — 768px, 0 violations / 0 broken
+- Upscale desktop: PASS — 1280px, 0 violations / 0 broken (jay-moore.jpg 1920×1920 renders ≤420px; logo ≤220px)
+- Broken images: PASS — 0 across 3 pages × 3 widths
+- Manual checks: PASS — no doc-level or element-level overflow at 375px with real longest strings ("Initial Assessment & Treatment" fits 340px table; info@midlandphysio.co.uk 211px in 340px card; insurer codes wrap-safe); no text over photos; no-JS state fully visible (reveal CSS gated on .js class, nav display:block without JS); reveal getBoundingClientRect pre-check marks all 5 above-fold elements at load; nav toggle + aria-expanded works; 13 booking CTAs all → https://midlandphysiotherapy.as.me/; tel/mailto real; zero placeholder text; zero fabricated claims (all copy from Allowed Facts, Do Not Claim respected). Verdict: PASS — see QA_REPORT.md.
