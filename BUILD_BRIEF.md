@@ -154,10 +154,12 @@ old 3-page build, not this rebuild — QA must be re-run in full for v2.
 - Broken images: PASS — 0 across 3 pages × 3 widths
 - Manual checks: PASS — no doc-level or element-level overflow at 375px with real longest strings; no text over photos; no-JS state fully visible; reveal pre-check correct; nav works; 13 booking CTAs correct; tel/mailto real; zero placeholder text; zero fabricated claims. Verdict: PASS — see QA_REPORT.md (v1).
 
-## Builder QA (v2 — to be filled in by this rebuild)
-- Contrast:
-- Upscale mobile:
-- Upscale tablet:
-- Upscale desktop:
-- Broken images:
-- Manual checks:
+## Builder QA (v2 — 9-page rebuild, complete 2026-07-21)
+- Contrast: PASS — 0 violations, final run. 2,253 text nodes checked across 9 pages × 3 widths (375/768/1280). Gradient+hero-bg.jpg backgrounds on every hero/page-hero (needsManualCheck, 130 nodes) verified via real-rendered-pixel sampling (not math approximation) — 0 failures, worst case 6.35:1 vs 4.5:1 required.
+- Upscale mobile: PASS — 21 imgs across 9 pages, 0 violations / 0 broken / 0 aspect mismatches
+- Upscale tablet: PASS — same 21 imgs, 0 violations / 0 broken
+- Upscale desktop: PASS — same 21 imgs, 0 violations / 0 broken
+- Broken images: PASS — 0 across 9 pages × 3 widths (63 image loads)
+- Manual checks: PASS — real-longest-string overflow 0 (fee tables, insurer codes, all 8 FAQ questions incl. both 64-char longest, condition headings, footer/contact cards); text-on-photo legibility PASS (hero-bg.jpg verified via pixel-accurate contrast, about-stock.jpg laid out side-by-side with 0 text-overlap so no scrim needed); mobile 375px 0 overflow; JS-disabled FAQ `<details>` content confirmed present in DOM (all 8, native disclosure, zero JS dependency); reveal pre-check + mobile nav toggle + nav dropdown all verified working; 30 booking CTAs correct, 0 stale-email hits, 0 placeholder text; Do Not Claim table independently grep-swept clean (westmidlandsphysio, Wolverhampton, named partners, 3rd-party partnerships, reviews/testimonials, "award-winning", specific years-number, Google ratings — all 0 hits; "Birmingham" appears exactly once, confined to its sourced FAQ answer). advice.html: original prose, 1 short sourced quote total (6 words), titles reworded from source slugs, substantially shorter than a real blog post.
+- **3 real bugs found and fixed during this pass** (all at the shared CSS level, full sweep re-run clean after each): (1) about.html's "Meet Jay" section reused v1's dark-background text colors on a light section — 1.47–2.39:1, fixed by splitting `.postnominals`/`.cred-list li`/`.bio-figure figcaption` into light-default + `.section-dark` override, same pattern as `.kicker`; (2) `.step-num`/`.card-icon` white text on a blue→teal gradient measured 2.68–2.75:1, darkened to blue-deep→navy-2; (3) nav dropdown chevron (▾ character) rendered as a near-invisible dot in this font stack, replaced with a CSS border-drawn triangle.
+- Full evidence: QA_REPORT.md "v2 Build QA" section.

@@ -189,6 +189,79 @@ button:focus-visible,
   box-shadow: inset 0 -2px 0 var(--teal);
 }
 
+/* ---------- Nav grouping (dropdowns via native <details>, no JS required) ---------- */
+
+.site-nav details { position: relative; }
+.site-nav summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  list-style: none;
+  cursor: pointer;
+  color: var(--dark-muted);
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.4rem 0.2rem;
+}
+.site-nav summary::-webkit-details-marker { display: none; }
+.site-nav summary::marker { content: ""; }
+.site-nav summary:hover { color: #fff; }
+.site-nav summary.nav-current {
+  color: #fff;
+  box-shadow: inset 0 -2px 0 var(--teal);
+}
+/* CSS-drawn triangle rather than a Unicode glyph (▾ silently rendered as a
+   near-invisible dot in testing -- font-dependent glyph coverage, not a
+   reliable cross-browser choice for a UI affordance). */
+.site-nav summary .chev {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-left: 0.15rem;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid currentColor;
+  transition: transform 0.2s ease;
+}
+.site-nav details[open] summary .chev { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .site-nav summary .chev { transition: none; }
+}
+
+.site-nav .dropdown-panel {
+  list-style: none;
+  margin: 0;
+  padding: 0.45rem;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 235px;
+  background: var(--navy-2);
+  border: 1px solid var(--line-dark);
+  border-radius: var(--radius);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.55);
+  z-index: 60;
+  display: none;
+}
+.site-nav .dropdown-panel li { min-width: 0; }
+.site-nav .dropdown-panel a {
+  display: block;
+  padding: 0.6rem 0.7rem;
+  border-radius: 6px;
+  font-size: 0.92rem;
+}
+.site-nav .dropdown-panel a:hover {
+  background: color-mix(in oklch, var(--blue) 32%, transparent);
+  color: #fff;
+}
+@media (min-width: 901px) {
+  .site-nav details[open] .dropdown-panel,
+  .site-nav details:hover .dropdown-panel,
+  .site-nav details:focus-within .dropdown-panel {
+    display: block;
+  }
+}
+
 .btn {
   display: inline-block;
   font-family: var(--font-head);
@@ -229,8 +302,10 @@ button:focus-visible,
 }
 .btn-ghost-light:hover { border-color: var(--blue); }
 
-/* Mobile nav */
-@media (max-width: 760px) {
+/* Mobile nav — breakpoint widened to 900px (was 760px) to give the grouped
+   nav (6 top-level slots + Book Now) room on tablet-width viewports before
+   the horizontal bar gets cramped. */
+@media (max-width: 900px) {
   .nav-toggle { display: inline-block; }
   .site-header .bar { flex-wrap: wrap; }
   .site-nav { flex-basis: 100%; min-width: 0; }
@@ -249,6 +324,28 @@ button:focus-visible,
   }
   .site-nav .nav-cta { border-top: 1px solid var(--line-dark); padding-top: 0.8rem; }
   .site-nav .btn { display: block; }
+
+  /* Dropdown groups become inline accordions in the vertical mobile menu */
+  .site-nav summary {
+    padding: 0.65rem 0.2rem;
+    border-top: 1px solid var(--line-dark);
+    justify-content: space-between;
+  }
+  .site-nav .dropdown-panel {
+    position: static;
+    display: none;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0.2rem 0 0.5rem 1rem;
+  }
+  .site-nav details[open] > .dropdown-panel { display: block; }
+  .site-nav .dropdown-panel a {
+    border-top: 0;
+    padding: 0.5rem 0.2rem;
+    color: var(--dark-muted);
+  }
 }
 
 /* ---------- Sections ---------- */
@@ -284,7 +381,16 @@ button:focus-visible,
 /* ---------- Hero ---------- */
 
 .hero {
-  background: var(--brand-grad);
+  /* Brand gradient stays as a near-opaque top layer so contrast is
+     guaranteed even where the photo layer below shows through only
+     faintly — his own brand-pattern graphic (hero-bg.jpg) used as a
+     decorative texture, never as a standalone content photo. */
+  background-image:
+    linear-gradient(120deg in oklch, color-mix(in oklch, var(--navy) 90%, transparent) 0%, color-mix(in oklch, var(--grad-mid) 88%, transparent) 60%, color-mix(in oklch, var(--blue-deep) 90%, transparent) 100%),
+    url("../img/hero-bg.jpg");
+  background-size: cover, cover;
+  background-position: center, right top;
+  background-repeat: no-repeat, no-repeat;
   color: #fff;
   position: relative;
   overflow: hidden;
@@ -339,9 +445,14 @@ button:focus-visible,
   color: var(--dark-muted);
 }
 
-/* Page sub-hero (inner pages) */
+/* Page sub-hero (inner pages) — same brand-texture treatment as .hero */
 .page-hero {
-  background: var(--brand-grad);
+  background-image:
+    linear-gradient(120deg in oklch, color-mix(in oklch, var(--navy) 90%, transparent) 0%, color-mix(in oklch, var(--grad-mid) 88%, transparent) 60%, color-mix(in oklch, var(--blue-deep) 90%, transparent) 100%),
+    url("../img/hero-bg.jpg");
+  background-size: cover, cover;
+  background-position: center, right top;
+  background-repeat: no-repeat, no-repeat;
   color: #fff;
   position: relative;
   overflow: hidden;
@@ -407,7 +518,10 @@ button:focus-visible,
   border-radius: 6px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg in oklch, var(--blue), var(--teal));
+  /* Darker than a straight blue->teal blend: measured via real rendered
+     pixels, white bold text at this size on the lighter blue/teal blend
+     only reaches ~2.7:1 (needs 4.5:1) -- see .step-num, same fix. */
+  background: linear-gradient(135deg in oklch, var(--blue-deep), var(--navy-2));
   color: #fff;
   font-family: var(--font-head);
   font-weight: 700;
@@ -456,18 +570,23 @@ button:focus-visible,
 .bio-figure figcaption {
   margin-top: 0.8rem;
   font-size: 0.88rem;
-  color: var(--dark-muted);
+  color: var(--ink-muted);
 }
+.section-dark .bio-figure figcaption { color: var(--dark-muted); }
 
+/* Default suited to light sections (matches .kicker's own default/override
+   split); about.html's "Meet Jay" section uses this on a light background,
+   index.html's dark bio-teaser needs the brighter teal instead. */
 .postnominals {
   font-family: var(--font-head);
   font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--teal);
+  color: var(--blue);
   margin: 0 0 1.1rem;
 }
+.section-dark .postnominals { color: var(--teal); }
 
 .cred-list {
   list-style: none;
@@ -480,9 +599,10 @@ button:focus-visible,
   min-width: 0;
   padding-left: 1.4rem;
   position: relative;
-  color: var(--dark-muted);
+  color: var(--ink-muted);
   font-size: 0.97rem;
 }
+.section-dark .cred-list li { color: var(--dark-muted); }
 .cred-list li::before {
   content: "";
   position: absolute;
@@ -772,3 +892,302 @@ button:focus-visible,
   color: var(--ink-muted);
 }
 .mt-2 { margin-top: 2rem; }
+
+/* ---------- Link-cards (Home "explore more" band) ---------- */
+
+.link-card {
+  text-decoration: none;
+  color: inherit;
+}
+.link-card .arrow {
+  color: var(--blue);
+  font-weight: 700;
+  margin-top: 0.2rem;
+}
+.link-card:hover .arrow { color: var(--blue-deep); }
+.link-card:hover h3 { color: var(--blue-deep); }
+
+/* ---------- Bio teaser (Home) ---------- */
+
+.bio-teaser {
+  display: grid;
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+  gap: clamp(1.4rem, 4vw, 2.4rem);
+  align-items: center;
+}
+@media (max-width: 620px) {
+  .bio-teaser { grid-template-columns: minmax(0, 1fr); }
+  .bio-teaser .bio-photo { max-width: 200px; }
+}
+.bio-teaser > div { min-width: 0; }
+.bio-teaser p { margin: 0 0 1rem; }
+.bio-teaser .postnominals { margin-bottom: 0.6rem; }
+.bio-teaser .story-link {
+  color: #fff;
+  font-weight: 700;
+  text-decoration-color: var(--teal);
+  text-decoration-thickness: 2px;
+}
+.bio-teaser .story-link:hover { color: var(--teal); }
+
+/* ---------- Step list (Your First Visit — patient journey) ---------- */
+
+.step-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+.step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.1rem;
+  align-items: start;
+  background: var(--card);
+  border: 1px solid var(--line-light);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.3rem;
+}
+.step-num {
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  /* Darker than a straight blue->teal blend: measured via real rendered
+     pixels, white bold 16px text on the lighter blend only reached
+     ~2.7:1 against a 4.5:1 requirement. */
+  background: linear-gradient(135deg in oklch, var(--blue-deep), var(--navy-2));
+  color: #fff;
+  font-family: var(--font-head);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.step > div:last-child { min-width: 0; }
+.step h3 { margin: 0 0 0.3rem; font-size: 1.03rem; }
+.step p { margin: 0; color: var(--ink-muted); font-size: 0.95rem; }
+
+/* ---------- Policy blocks (Appointments & Policies) ---------- */
+
+.policy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 1.4rem;
+  align-items: start;
+}
+.policy-card {
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--line-light);
+  border-radius: var(--radius);
+  padding: clamp(1.4rem, 3vw, 1.9rem);
+}
+.policy-card h2 { font-size: 1.3rem; }
+.policy-card ul {
+  margin: 1rem 0 0;
+  padding-left: 1.15rem;
+}
+.policy-card li {
+  margin-bottom: 0.55rem;
+  color: var(--ink-muted);
+}
+.policy-card li:last-child { margin-bottom: 0; }
+.policy-fee {
+  display: inline-block;
+  margin-top: 0.7rem;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--blue);
+  background: color-mix(in oklch, var(--blue) 12%, white);
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+}
+
+/* ---------- FAQ accordion (native <details>/<summary> — AGENTS.md long-form exception) ---------- */
+
+.faq-group + .faq-group { margin-top: 2.4rem; }
+.faq-list {
+  list-style: none;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+.faq-item {
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--line-light);
+  border-radius: var(--radius);
+  padding: 0.2rem 1.3rem;
+}
+.faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.05rem 0;
+  cursor: pointer;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 1rem;
+  list-style: none;
+  color: var(--ink);
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::marker { content: ""; }
+.faq-item summary:hover { color: var(--blue); }
+.faq-item summary .faq-q { min-width: 0; }
+.faq-item .q-icon {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  font-size: 1.2rem;
+  color: var(--blue);
+  transition: transform 0.2s ease;
+}
+.faq-item[open] .q-icon { transform: rotate(45deg); }
+.faq-item .faq-answer {
+  margin: 0 0 1.15rem;
+  color: var(--ink-muted);
+  max-width: 68ch;
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq-item .q-icon { transition: none; }
+}
+
+/* ---------- Conditions We Treat ---------- */
+
+.condition-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  gap: clamp(1.6rem, 4vw, 3rem);
+  align-items: center;
+}
+@media (max-width: 860px) {
+  .condition-intro { grid-template-columns: minmax(0, 1fr); }
+}
+.condition-intro > div { min-width: 0; }
+.condition-figure {
+  margin: 0;
+  min-width: 0;
+}
+.condition-figure .figure-wrap {
+  aspect-ratio: 3 / 2;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line-light);
+}
+.condition-figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.condition-figure figcaption {
+  margin-top: 0.7rem;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.condition-block {
+  padding-block: clamp(1.8rem, 5vw, 2.8rem);
+  border-top: 1px solid var(--line-light);
+}
+.condition-block:first-of-type { border-top: 0; padding-top: 0; }
+.condition-block h2 { font-size: 1.6rem; }
+.condition-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 1.6rem;
+  margin-top: 1.2rem;
+}
+.condition-cols > div { min-width: 0; }
+.condition-cols h3 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--blue);
+  margin-bottom: 0.7rem;
+}
+.condition-cols ul {
+  margin: 0;
+  padding-left: 1.15rem;
+}
+.condition-cols li {
+  margin-bottom: 0.5rem;
+  color: var(--ink-muted);
+}
+.condition-quote {
+  margin: 1.3rem 0 0;
+  padding: 1rem 1.3rem;
+  border-left: 3px solid var(--teal);
+  background: color-mix(in oklch, var(--teal) 8%, white);
+  font-style: italic;
+  color: var(--ink);
+  border-radius: 0 6px 6px 0;
+}
+
+/* ---------- Advice articles ---------- */
+
+.advice-article { min-width: 0; }
+.advice-article + .advice-article {
+  margin-top: 2.6rem;
+  padding-top: 2.6rem;
+  border-top: 1px solid var(--line-light);
+}
+.advice-article h2 { font-size: 1.55rem; max-width: 34ch; }
+.advice-article .lede { max-width: 68ch; }
+.advice-callout {
+  margin-top: 1.3rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 0.9rem;
+}
+.advice-callout > div {
+  min-width: 0;
+  background: color-mix(in oklch, var(--blue) 6%, white);
+  border-radius: var(--radius);
+  padding: 0.95rem 1.15rem;
+}
+.advice-callout strong {
+  display: block;
+  font-family: var(--font-head);
+  color: var(--blue);
+  margin-bottom: 0.25rem;
+}
+.advice-source {
+  margin-top: 1.2rem;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+/* ---------- About page: postings + membership ---------- */
+
+.postings-list {
+  list-style: none;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+.postings-list li {
+  min-width: 0;
+  padding-left: 1.4rem;
+  position: relative;
+  color: var(--dark-muted);
+  font-size: 0.97rem;
+}
+.postings-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.52em;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 2px;
+  background: linear-gradient(135deg in oklch, var(--teal), var(--peri));
+}

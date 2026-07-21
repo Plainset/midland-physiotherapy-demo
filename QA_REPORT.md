@@ -2,29 +2,133 @@
 
 Use exact pass/fail evidence. "Looks fine" is not a result.
 
-Build QA, 2026-07-21. Served via `python3 -m http.server 4180`; audits run in live
+**Current: v2 (9-page rebuild) QA below. v1 (3-page build) QA is retained
+further down for the record — superseded, not the current state of the
+repo.**
+
+## v2 Build QA, 2026-07-21 (9-page rebuild)
+
+Served via `python3 -m http.server 4180`. Given the jump from 3 to 9 pages
+(9 × 3 widths × 2 audits = 54 audit runs, plus manual checks), audits were
+run through a Puppeteer (`puppeteer-core` + system Google Chrome, headless)
+harness rather than one-page-at-a-time browser-tool calls — it loads the
+exact unmodified contents of `.pipeline/qa/contrast-audit.js` and
+`.pipeline/qa/upscale-audit.js` via `page.evaluate()` against the live
+rendered page, so results are identical to running the shared scripts
+directly, just batched. Script and full JSON results are not part of this
+repo (scratchpad tooling), per-page/per-width numbers below.
+
+**Methodology note (carried forward from v1's independent review, now
+built into the harness):** every audit run first removes the `.js` class
+from `<html>` before checking. The reveal-hiding CSS
+(`.js [data-reveal] { opacity: 0 }`) is gated on that class, so removing it
+(a) reproduces exactly what a JS-disabled visitor sees and (b) sidesteps
+the scroll-triggered `IntersectionObserver` timing race that otherwise
+leaves below-the-fold `[data-reveal]` content at `opacity: 0` for any
+auditor that doesn't scroll through the page first. This serves double
+duty as the JS-disabled-content-visibility check.
+
+### Audit Results — all 9 pages × 3 widths (375 / 768 / 1280)
+
+| Check | Result | Evidence |
+|---|---|---|
+| Contrast audit | PASS | 0 violations, final run. 2,253 total text nodes checked across 9 pages × 3 widths (index 96/96/95, about 76/76/75, services 144/144/143, conditions 115/115/114, your-first-visit 80/80/79, appointments-policies 52/52/51, faqs 67/67/66, advice 51/51/50, contact 73/73/72). |
+| Upscale mobile (375) | PASS | 21 imgs checked across 9 pages (index 3, about 3, services 2, conditions 3, your-first-visit 2, appointments-policies 2, faqs 2, advice 2, contact 2) — 0 violations, 0 broken, 0 aspect mismatches, 0 notYetLoaded |
+| Upscale tablet (768) | PASS | Same 21 imgs/page breakdown — 0 violations, 0 broken |
+| Upscale desktop (1280) | PASS | Same 21 imgs/page breakdown — 0 violations, 0 broken |
+| Broken images | PASS | 0 across 9 pages × 3 widths (63 image loads checked total) |
+| Overflow sweep (automated, all widths) | PASS | 0 document-level or element-level offenders (`scrollWidth > clientWidth+1`, `.scroll-x` wrappers excluded by design) on any of the 9 pages at any width |
+
+### Gradient/photo background manual check (hero + page-hero, every page)
+
+Every page's `.hero`/`.page-hero` text is flagged `needsManualCheck` by the
+contrast auditor because the background is now two layers — the existing
+brand gradient plus `hero-bg.jpg` (his own brand-pattern graphic) layered
+underneath at ~10-12% visibility through a ~88-90%-opaque gradient scrim.
+v1 verified its (gradient-only) equivalent by mathematically resolving
+gradient stops and projecting text boxes onto the gradient axis, which its
+own report flagged as carrying "approximation error." This build instead
+verifies with **real rendered pixels**: for each flagged element, the
+element's own text is temporarily set to `color: transparent` (background/
+gradient/photo stays intact, since on some elements — see step-num bug
+below — the background lives on the *same* element as the text, not an
+ancestor), the resulting box is screenshotted, pixels are averaged, the
+element is restored, and WCAG contrast is computed against the actual
+resolved text color (parsed with the same OKLab matrices as
+`contrast-audit.js` itself, for consistency).
+
+| Check | Result | Evidence |
+|---|---|---|
+| Hero/page-hero text over gradient+hero-bg.jpg | PASS | 130 text nodes verified (every flagged node, mobile + desktop, all 9 pages) — 0 failures. Worst case 6.35:1 against a 4.5:1 requirement (your-first-visit.html page-hero kicker, mobile). No borderline cases (v1's independent review flagged one page at exactly 4.50:1 with zero margin under a different method; this run's worst margin is comfortably clear). |
+
+### Real bugs found and fixed during this QA pass
+
+| # | Issue | Evidence | Fix |
+|---|---|---|---|
+| 1 | about.html "Meet Jay" section reused v1's dark-background bio components (`.bio-figure figcaption`, `.postnominals`, `.cred-list li`) on a **light** section | Measured 1.47:1–2.39:1 against a 4.5:1 requirement (light-gray/teal text on near-white). 6 violations × 3 widths = 18 total, isolated entirely to about.html | Flipped these three rules' defaults to light-safe colors (`--ink-muted` / `--blue`) with `.section-dark` overrides restoring the original light-on-dark look where still used that way (index.html's bio-teaser) — same split pattern `.kicker`/`.lede` already used |
+| 2 | `.step-num` (your-first-visit.html step badges) and `.card-icon` (defined in CSS, not currently rendered on any page) — white 16px/700 text on a `blue→teal` gradient | Measured 2.68–2.75:1 via real rendered pixels against a 4.5:1 requirement (small bold text doesn't qualify for the relaxed 3:1 "large text" threshold) | Darkened both to a `blue-deep→navy-2` gradient |
+| 3 | Nav dropdown chevron (`▾`, U+25BE) rendered as a near-invisible dot, not a visible triangle, in this font stack | Found via screenshot inspection, not an automated check — Sora/Inter don't reliably cover this glyph | Replaced the Unicode character with a CSS border-drawn triangle (18 instances: 2 dropdowns × 9 pages), rotates on `[open]` same as before |
+
+All three were fixed at the shared CSS level (not per-instance), then the
+full 9-page × 3-width sweep was re-run clean (0/0/0) after each fix.
+
+### Manual Checks
+
+| Check | Result | Notes |
+|---|---|---|
+| Real-longest-string overflow | PASS | Fee table cells (375px): all 10 rows × 2 tables + massage table, e.g. "Initial Assessment & Treatment" 272/272px, 0 overflow. Insurer codes: all 5, e.g. "Provider code: PHYMOOR004" 304/304px, 0 overflow. FAQ questions (375px): all 8 checked directly on `.faq-q`/summary row, longest two both 64 chars ("Can a report be shared with my employer or another professional?", "What happens at my first appointment, and how long does it take?"), 0 overflow on the question text or the full summary row. Condition headings (375px): all 5 (page h1 + 4 condition h2s), 0 overflow. Footer columns + contact cards (375px): 0 overflow. |
+| Text-on-photo legibility | PASS | `hero-bg.jpg` (behind hero/page-hero text, every page): verified via the pixel-accurate method above — PASS, 0 failures, see table. `about-stock.jpg` (conditions.html): deliberately laid out side-by-side with intro text, not behind it — verified 0 bounding-box overlap between the image and any intro text element at 375/768/1280px, so no scrim is needed for this image (design choice, not an oversight). |
+| Mobile layout (375px) | PASS | 0 document-level or element-level overflow across all 9 pages (part of the automated sweep above) |
+| No broken images | PASS | 0 across 9 pages × 3 widths, 63 image loads checked |
+| JS-disabled content — FAQ `<details>` | PASS | All 8 FAQ answers confirmed present in the DOM with real content (86–194 chars each) regardless of open/closed state — native disclosure, zero JS dependency to reveal them. All closed by default (no forced-open styling relied on). |
+| JS-disabled content — reveal/nav | PASS | With `.js` removed (the state every check above ran in): all `[data-reveal]` content is visible; mobile nav (`.site-nav`) computes `display: block` (no JS-gated collapse when JS is unavailable — same progressive-enhancement pattern as v1, re-verified for the 9-page nav) |
+| Scroll-reveal pre-check (JS on) | PASS | index.html: 30 total `[data-reveal]` elements, 6 above the fold at load, 6/6 marked `is-visible` immediately (AGENTS.md's standing `getBoundingClientRect()` pre-check rule) |
+| Mobile nav toggle (JS on) | PASS | Closed→open→closed cycle correct: `display: none → block → none`, `aria-expanded: false → true` |
+| Nav dropdown (JS on / no-JS) | PASS | Native `<details>`/`<summary>` — open/close verified both for a default-open "current section" dropdown and a default-closed one (services.html, desktop). Keyboard/no-JS path relies on native `[open]` toggling (Enter/Space on summary); `:hover`/`:focus-within` CSS reveals are desktop-only bonus convenience (scoped to `min-width: 901px`), not required for the toggle to work. |
+| Booking / tel / mailto links | PASS | Booking CTA (`https://midlandphysiotherapy.as.me/`): present on every page (3–4 per page depending on page length), 0 pointing anywhere else. `tel:+441215171595`: present on every page. `mailto:info@midlandphysio.co.uk`: present on every page. 0 instances of `westmidlandsphysio.co.uk` anywhere. 0 stray `href="#"` placeholders. |
+| Placeholder scan | PASS | 0 lorem/placeholder/TODO/FIXME hits across all 9 pages (checked both via rendered `body.innerText` in the browser and via `grep` over the source files) |
+| Asset Manifest compliance | PASS | `grep`-audited every `src="..."` and CSS `url(...)` across all 9 HTML files + the stylesheet: only `jay-moore.jpg` (index.html teaser + about.html full bio, inset only, never full-bleed), `logo-white.png` (every header/footer, dark surfaces only), `about-stock.jpg` (conditions.html only, side-by-side inset), `hero-bg.jpg` (CSS `background-image` on `.hero`/`.page-hero` only, decorative, no `<img>`/alt text — correct semantics for a non-content image). No other images referenced anywhere. |
+| Do Not Claim compliance | PASS | Independent `grep` sweep across all 9 pages, all 0 hits: `westmidlandsphysio`, `Wolverhampton`/"Physiotherapy Prize Award", named partner surnames (Dhanji/Duncan/Speers/Gallagher/Fegan), third-party partnership names (Stratford Town FC/Anytime Fitness/SPORTTAPE/Physio First/Physios in Sport), review/testimonial/star language, "award-winning", a specific years-of-experience number ("16 years"/"18 years"), Google rating/follower counts. "35+ years" (about.html) is explicitly worded as combined athlete+soldier+clinician sport involvement, not a professional-practice-years figure. "Birmingham" appears exactly once sitewide, in the one FAQ answer it's sourced for, phrased with "site" (matching the Allowed Facts row's own wording) rather than "clinic"/"branch" — no second address, contact detail, or nav entry implies a second location anywhere else. Insurers are a plain-text list (5 `<span>` pairs), no `<img>`. Opening hours stated plainly (Mon–Fri 6am–8pm, Sat 7am–2pm) with no on-page editorializing about the source site's internal inconsistency. |
+| advice.html copyright compliance | PASS | Both summaries are original prose, not structured as the source's likely "5 reasons" listicle format. Article 1 (physio-falls-short): 0 quoted phrases, ~160 words. Article 2 (RICE→PEACE&LOVE): exactly 1 quoted phrase, "the injury, but also the person" (6 words, sourced from Allowed Facts, well under the 15-word cap). Both titles reworded away from the source URL slugs' apparent titles ("When Physiotherapy Falls Short — And What We Do Differently"; "Rethinking Recovery: From RICE to PEACE & LOVE"). Both pages substantially shorter than a real blog post covering the same ground. |
+
+### Screenshots (capped at 2, taken last)
+1 mobile (375px, index.html) + 1 desktop (1280px, index.html) — both render
+correctly; confirmed visually that the `hero-bg.jpg` brand-pattern texture
+is visible but subtle behind the hero gradient, doesn't compete with text,
+and the nav dropdown chevron (post-fix) renders as a clean small triangle
+that flips on open.
+
+### Verdict
+PASS — 0 blocking issues open. 3 real bugs found during this QA pass (see
+table above), all fixed at the shared CSS level and re-verified clean.
+
+---
+
+## Build QA, 2026-07-21 (v1 — 3-page build, superseded, retained for record)
+
+Served via `python3 -m http.server 4180`; audits run in live
 browser (`.pipeline/qa/contrast-audit.js` + `.pipeline/qa/upscale-audit.js`) at
 375px, 768px, and 1280px viewports. Audits were run with the scroll-reveal state
 force-completed (background/hidden tabs freeze CSS transitions at their first
 frame, which hides `[data-reveal]` content from the auditors; a real foregrounded
 browser plays them normally — verified separately below).
 
-## Pages Checked
+### Pages Checked
 - index.html (375 / 768 / 1280)
 - services.html (375 / 768 / 1280)
 - contact.html (375 / 768 / 1280)
 
-## Audit Results
+### Audit Results
 | Check | Result | Evidence |
 |---|---|---|
 | Contrast audit | PASS | index: 76 nodes checked, 0 violations. services: 120 nodes, 0 violations. contact: 56 nodes, 0 violations. Also re-run at 375px on each page: 77 / 120 / 57 nodes, 0 violations. |
 | Upscale mobile (375) | PASS | index 3 imgs, services 2, contact 2 — 0 violations, 0 broken, 0 aspect mismatches, 0 notYetLoaded |
 | Upscale tablet (768) | PASS | index 3 imgs, services 2, contact 2 — 0 violations, 0 broken |
 | Upscale desktop (1280) | PASS | index 3 imgs, services 2, contact 2 — 0 violations, 0 broken (jay-moore.jpg 1920×1920 renders ≤420px wide; logo 1003×189 renders ≤220px) |
-| Broken images | PASS | 0 across all 3 pages × 3 widths |
+| Broken images | PASS | 0 across 3 pages × 3 widths |
 | Aspect mismatch advisory | PASS | 0 flagged (bio photo uses wrapper + object-fit: cover pattern) |
 
-## Manual Checks
+### Manual Checks
 | Check | Result | Notes |
 |---|---|---|
 | Text on photo | PASS (n/a) | No text is placed over any photo. jay-moore.jpg is an inset card with its caption below the image; logo sits on solid navy. |
@@ -61,17 +165,17 @@ Additional checks:
 - Screenshots taken last, within cap: 1 mobile (index hero, 375px), 1 desktop
   (index hero, 1280px). Both render correctly.
 
-## Blocking Issues
+### Blocking Issues
 | Issue | Evidence | Required fix |
 |---|---|---|
 | (none open) | | |
 
-## Advisory Issues
+### Advisory Issues
 - Gradient-probe interpolates relative luminance linearly between resolved
   stops as an approximation of oklch interpolation; worst-case margins (≥4.84
   vs 4.5) comfortably absorb the approximation error.
 
-## Fixed Verification
+### Fixed Verification
 | Issue | Fix | Recheck result |
 |---|---|---|
 | Header "Book Now" text rendered light-gray on teal, 1.62:1 (`.site-nav a` specificity beat `.btn-book`) | Added `.site-nav a.btn-book` color override (navy on teal, 7.3:1) | Contrast audit re-run: 0 violations on all pages |
@@ -79,10 +183,10 @@ Additional checks:
 | Hero/page-hero kicker (small teal text) worst-case 3.99:1 over gradient (needs 4.5) | Darkened gradient light end (`--brand-grad` now navy → navy/blue mix → blue-deep) and brightened on-gradient kickers via `color-mix(in oklch, var(--teal) 78%, white)` | Gradient probe: kicker worst-case 5.03:1 (index), 5.14:1 (services), 4.84:1 (contact) |
 | Fee-table "Fee" column header rendered brand blue on navy, 3.4:1 ×3 tables (`.fee-table .price` beat `thead th` color) | Scoped blue to `.fee-table tbody .price`; `thead th.price` explicitly white | Services contrast re-run: 120 nodes, 0 violations |
 
-## Verdict
+### Verdict
 PASS
 
-## Independent review (2026-07-21)
+### Independent review (2026-07-21)
 
 Adversarial second pass per `.pipeline/checklists/REVIEW.md`, run against build
 commit 55ff257 (HEAD bca4a44). Served via `python3 -m http.server 4181`; shared
@@ -94,7 +198,7 @@ elements and silently exclude them from both auditors (observed directly:
 services.html first run checked 117 nodes / flagged 4 gradient nodes; after
 cancel, 120 / 7 — matching the builder's numbers).
 
-### Issues found and fixed (fact-check vs BUILD_BRIEF.md, claim by claim)
+#### Issues found and fixed (fact-check vs BUILD_BRIEF.md, claim by claim)
 
 | # | Severity | Issue | Evidence | Fix |
 |---|---|---|---|---|
@@ -110,7 +214,7 @@ clinicians, no club/gym partnerships, zero reviews/stars/testimonials, no
 insurer logos (plain-text list, codes match /fees exactly), no invented staff.
 Fee table verified figure-by-figure against the brief (10/10 match).
 
-### Independent re-verification of blocking checks (post-fix)
+#### Independent re-verification of blocking checks (post-fix)
 
 | Check | Result | Evidence |
 |---|---|---|
@@ -126,7 +230,7 @@ Fee table verified figure-by-figure against the brief (10/10 match).
 | Placeholder/forms/consistency | PASS | 0 placeholder terms; 0 `<form>`/`<input>`; header/footer blocks byte-identical across pages (modulo `aria-current`) |
 | Screenshots (2, taken last) | PASS | 1 mobile (index, 375, no-JS state) + 1 desktop (index hero, 1280) — both render correctly |
 
-### Advisory (no action required)
+#### Advisory (no action required)
 
 - contact.html page-hero kicker measures exactly 4.50:1 under this review's
   worst-corner+glow method (threshold 4.5) — passes AA with zero margin. The
@@ -137,7 +241,7 @@ Fee table verified figure-by-figure against the brief (10/10 match).
   after removing `.js`, or frozen reveal transitions exclude above-fold nodes
   from both audit scripts and produce a silently-smaller sample.
 
-### Independent verdict
+#### Independent verdict
 PASS — with fixes #1–#4 applied in this review pass, re-audited clean.
 DO-NOT-DEPLOY / DO-NOT-CONTACT flags remain in force (referral lead; warm
 intro via James Egginton + Alex's approval required first).

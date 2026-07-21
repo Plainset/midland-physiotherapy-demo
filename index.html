@@ -23,8 +23,28 @@
       <nav class="site-nav" id="site-nav" aria-label="Main navigation">
         <ul>
           <li><a href="index.html" aria-current="page">Home</a></li>
-          <li><a href="services.html">Services &amp; Fees</a></li>
-          <li><a href="contact.html">Contact &amp; Booking</a></li>
+          <li><a href="about.html">About</a></li>
+          <li class="has-dropdown">
+            <details>
+              <summary>Services <span class="chev" aria-hidden="true"></span></summary>
+              <ul class="dropdown-panel">
+                <li><a href="services.html">Services &amp; Fees</a></li>
+                <li><a href="conditions.html">Conditions We Treat</a></li>
+              </ul>
+            </details>
+          </li>
+          <li class="has-dropdown">
+            <details>
+              <summary>Visiting Us <span class="chev" aria-hidden="true"></span></summary>
+              <ul class="dropdown-panel">
+                <li><a href="your-first-visit.html">Your First Visit</a></li>
+                <li><a href="appointments-policies.html">Appointments &amp; Policies</a></li>
+                <li><a href="faqs.html">FAQs</a></li>
+              </ul>
+            </details>
+          </li>
+          <li><a href="advice.html">Advice</a></li>
+          <li><a href="contact.html">Contact</a></li>
           <li class="nav-cta"><a class="btn btn-book" href="https://midlandphysiotherapy.as.me/">Book Now</a></li>
         </ul>
       </nav>
@@ -108,35 +128,28 @@
         </ul>
         <div class="hero-ctas" data-reveal>
           <a class="btn btn-primary" href="services.html">See all services &amp; fees</a>
-          <a class="btn btn-ghost-light" href="https://midlandphysiotherapy.as.me/">Book Now</a>
+          <a class="btn btn-ghost-light" href="conditions.html">Conditions we treat</a>
         </div>
       </div>
     </section>
 
-    <!-- Bio -->
+    <!-- Bio teaser -->
     <section class="section section-dark">
       <div class="wrap">
         <div class="section-head" data-reveal>
           <p class="kicker">Meet your physiotherapist</p>
           <h2>Jay Moore</h2>
-          <p class="postnominals">PgDip · PgCert · BSc (Hons) · HCPC · MCSP · MAACP · MAPPN</p>
         </div>
-        <div class="bio-grid">
-          <figure class="bio-figure" data-reveal>
+        <div class="bio-teaser" data-reveal>
+          <figure class="bio-figure">
             <div class="bio-photo">
               <img src="assets/img/jay-moore.jpg" alt="Jay Moore, Clinical Director and Advanced Practice Physiotherapist at Midland Physiotherapy" width="1920" height="1920">
             </div>
-            <figcaption>Jay Moore — Clinical Director &amp; Advanced Practice Physiotherapist</figcaption>
           </figure>
-          <div data-reveal>
-            <p>Jay is Midland Physiotherapy's Clinical Director and an Advanced Practice Physiotherapist. He graduated with a First Class Honours degree in Physiotherapy and has built his career across the NHS, the armed forces, private practice and elite sport.</p>
-            <p>Before civilian practice, Jay served as a paratrooper and was commando-trained, completing five tours of duty in Afghanistan. As a physical training instructor and clinical rehabilitation instructor, his postings included the Army School of Physical Training and the Defence Medical Rehabilitation Centre, with garrison rehabilitation roles across the UK and Germany and service in Canada, Cyprus, Poland and Dubai. He has also competed in powerlifting and strongman representing the British Armed Forces.</p>
-            <ul class="cred-list">
-              <li>Independent prescriber — able to prescribe where clinically appropriate</li>
-              <li>Qualified in diagnostic medical ultrasound imaging</li>
-              <li>Has supported over 4,000 students and junior clinicians</li>
-              <li>HCPC registered · Member of the Chartered Society of Physiotherapy</li>
-            </ul>
+          <div>
+            <p class="postnominals">PgDip · PgCert · BSc (Hons) · HCPC · MCSP · MAACP · MAPPN</p>
+            <p>Jay is Midland Physiotherapy's Clinical Director and an Advanced Practice Physiotherapist — a First Class Honours graduate whose career spans the NHS, the armed forces, private practice and elite sport, including five tours of duty in Afghanistan as a paratrooper and physical training instructor.</p>
+            <p><a class="story-link" href="about.html">Read Jay's full story <span aria-hidden="true">→</span></a></p>
           </div>
         </div>
       </div>
@@ -167,6 +180,47 @@
       </div>
     </section>
 
+    <!-- Explore more -->
+    <section class="section section-tint">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <p class="kicker">More about the clinic</p>
+          <h2>Explore Midland Physiotherapy</h2>
+          <p class="lede">A closer look at Jay's background, the conditions we treat, what to expect from your first visit, and answers to common questions.</p>
+        </div>
+        <ul class="card-grid">
+          <li data-reveal>
+            <a class="card link-card" href="about.html">
+              <h3>About Jay Moore</h3>
+              <p>Military service, First Class Honours, and a career across the NHS, armed forces and elite sport.</p>
+              <p class="arrow" aria-hidden="true">→</p>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="card link-card" href="conditions.html">
+              <h3>Conditions we treat</h3>
+              <p>Shoulder, knee, neck and back pain — symptoms and treatment approach explained.</p>
+              <p class="arrow" aria-hidden="true">→</p>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="card link-card" href="your-first-visit.html">
+              <h3>Your first visit</h3>
+              <p>What to expect, step by step, from booking through to your treatment plan.</p>
+              <p class="arrow" aria-hidden="true">→</p>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="card link-card" href="faqs.html">
+              <h3>FAQs</h3>
+              <p>Referrals, parking, recovery timelines and sports massage — answered.</p>
+              <p class="arrow" aria-hidden="true">→</p>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
     <!-- CTA band -->
     <section class="cta-band">
       <div class="wrap">
@@ -190,6 +244,13 @@
           </a>
           <p>Specialist Physio &amp; Sports Injury Clinic in the Midlands.</p>
           <p>HCPC registered · Member of the Chartered Society of Physiotherapy (CSP).</p>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <p><a href="about.html">About Jay Moore</a></p>
+          <p><a href="conditions.html">Conditions we treat</a></p>
+          <p><a href="faqs.html">FAQs</a></p>
+          <p><a href="advice.html">Advice</a></p>
         </div>
         <div>
           <h4>Visit us</h4>

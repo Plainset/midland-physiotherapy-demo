@@ -23,8 +23,28 @@
       <nav class="site-nav" id="site-nav" aria-label="Main navigation">
         <ul>
           <li><a href="index.html">Home</a></li>
-          <li><a href="services.html" aria-current="page">Services &amp; Fees</a></li>
-          <li><a href="contact.html">Contact &amp; Booking</a></li>
+          <li><a href="about.html">About</a></li>
+          <li class="has-dropdown">
+            <details open>
+              <summary class="nav-current">Services <span class="chev" aria-hidden="true"></span></summary>
+              <ul class="dropdown-panel">
+                <li><a href="services.html" aria-current="page">Services &amp; Fees</a></li>
+                <li><a href="conditions.html">Conditions We Treat</a></li>
+              </ul>
+            </details>
+          </li>
+          <li class="has-dropdown">
+            <details>
+              <summary>Visiting Us <span class="chev" aria-hidden="true"></span></summary>
+              <ul class="dropdown-panel">
+                <li><a href="your-first-visit.html">Your First Visit</a></li>
+                <li><a href="appointments-policies.html">Appointments &amp; Policies</a></li>
+                <li><a href="faqs.html">FAQs</a></li>
+              </ul>
+            </details>
+          </li>
+          <li><a href="advice.html">Advice</a></li>
+          <li><a href="contact.html">Contact</a></li>
           <li class="nav-cta"><a class="btn btn-book" href="https://midlandphysiotherapy.as.me/">Book Now</a></li>
         </ul>
       </nav>
@@ -45,8 +65,38 @@
       </div>
     </section>
 
-    <!-- All services -->
+    <!-- What is physiotherapy -->
     <section class="section">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <p class="kicker">What is physiotherapy?</p>
+          <h2>Assessing, diagnosing and treating the whole musculoskeletal picture</h2>
+          <p class="lede">Musculoskeletal (MSK) physiotherapy assesses, diagnoses and treats injuries and conditions affecting the soft tissues, joints, muscles, tendons, ligaments, nerves and connective tissue.</p>
+        </div>
+        <ul class="card-grid">
+          <li class="card" data-reveal>
+            <h3>Hands-on treatment</h3>
+            <p>Manual therapy techniques to restore movement and ease pain directly.</p>
+          </li>
+          <li class="card" data-reveal>
+            <h3>Exercise &amp; stretching</h3>
+            <p>Targeted, progressive exercise and stretching to rebuild strength and range of movement.</p>
+          </li>
+          <li class="card" data-reveal>
+            <h3>Advice &amp; education</h3>
+            <p>Clear explanations and practical advice, so you understand the plan, not just follow it.</p>
+          </li>
+          <li class="card" data-reveal>
+            <h3>Equipment &amp; rehabilitation</h3>
+            <p>Devices and structured rehabilitation programmes where they speed up recovery.</p>
+          </li>
+        </ul>
+        <p class="note" style="margin-top: 1.4rem;" data-reveal>Looking for a specific injury? See <a href="conditions.html">Conditions We Treat</a> for symptoms and treatment approach by condition.</p>
+      </div>
+    </section>
+
+    <!-- All services -->
+    <section class="section section-tint">
       <div class="wrap">
         <div class="section-head" data-reveal>
           <p class="kicker">What we offer</p>
@@ -106,7 +156,7 @@
     </section>
 
     <!-- Treatment detail -->
-    <section class="section section-tint">
+    <section class="section">
       <div class="wrap">
         <div class="section-head" data-reveal>
           <p class="kicker">In focus</p>
@@ -159,7 +209,7 @@
     </section>
 
     <!-- Fees -->
-    <section class="section" id="fees">
+    <section class="section section-tint" id="fees">
       <div class="wrap">
         <div class="section-head" data-reveal>
           <p class="kicker">Fees</p>
@@ -216,7 +266,7 @@
     </section>
 
     <!-- Insurers -->
-    <section class="section section-tint">
+    <section class="section">
       <div class="wrap">
         <div class="section-head" data-reveal>
           <p class="kicker">Private health insurance</p>
@@ -256,6 +306,13 @@
           </a>
           <p>Specialist Physio &amp; Sports Injury Clinic in the Midlands.</p>
           <p>HCPC registered · Member of the Chartered Society of Physiotherapy (CSP).</p>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <p><a href="about.html">About Jay Moore</a></p>
+          <p><a href="conditions.html">Conditions we treat</a></p>
+          <p><a href="faqs.html">FAQs</a></p>
+          <p><a href="advice.html">Advice</a></p>
         </div>
         <div>
           <h4>Visit us</h4>
