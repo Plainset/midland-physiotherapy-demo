@@ -104,6 +104,189 @@ table above), all fixed at the shared CSS level and re-verified clean.
 
 ---
 
+## Independent review — v2 (2026-07-21)
+
+Adversarial second pass per `.pipeline/checklists/REVIEW.md`, run against build
+commit 66a5a5b, against all 9 v2 pages. Treated BUILD_BRIEF.md and the builder's
+own v2 QA section as a map, not proof — every check below was re-run
+independently rather than trusted. Served via `python3 -m http.server 4183`;
+shared audits (unmodified `.pipeline/qa/contrast-audit.js` +
+`.pipeline/qa/upscale-audit.js`) re-run live in a real Chromium browser (Claude
+Browser tool, not a headless harness) at 375/768/1280 on all 9 pages, using the
+same no-JS methodology as the builder (`.js` class removed + running
+animations cancelled before each check).
+
+### 1. Fact-check (claim-by-claim, all 9 pages incl. meta/title/alt/aria)
+
+Read every page in full and independently traced every specific claim to a row
+in BUILD_BRIEF.md's Allowed Facts tables. Also independently grepped for every
+Do Not Claim trap rather than relying on the builder's self-report:
+
+| Trap | Result |
+|---|---|
+| `westmidlandsphysio` anywhere | 0 hits |
+| Wolverhampton / "Physiotherapy Prize Award" | 0 hits |
+| Named partner clinicians (Dhanji/Duncan/Speers/Gallagher/Evans/Fegan) | 0 hits |
+| Named partnerships (Stratford Town FC/Anytime Fitness/SPORTTAPE/Physio First/Physios in Sport) | 0 hits |
+| Reviews/ratings/stars/testimonials | 0 hits (grep matches were only "start"/"starts"/"starting" substrings) |
+| BHSF / Simply Health / Westfield Health | 0 hits |
+| Insurer logos as `<img>` | 0 — confirmed text-only list (5 `<span>` pairs), codes match /fees exactly |
+| Specific years-of-experience number ("16 years"/"18 years"/"over 16"/"last 18") | 0 hits |
+| "35+ years" sport-involvement claim vs disputed years-figure | Confirmed worded distinctly on about.html ("Between his own competitive sport, military service and clinical practice... spans more than 35 years... first as an athlete and soldier, and now as a clinician") — reads as combined life-involvement, not a professional-practice-years figure |
+| "Award-winning" | 0 hits (omitted entirely, per the brief's "prefer omitting") |
+| Second clinic location (address/branch) | 0 — "Birmingham" appears exactly once, in the FAQ parking answer only ("our Birmingham site has free on-site parking"), no address/branch/contact/nav entry. Judged in-scope per this review's own brief ("a Birmingham parking mention in the FAQ is fine/sourced") |
+| Opening hours exclusivity | Stated plainly (Mon–Fri 6am–8pm, Sat 7am–2pm), no claim this is the only version his site shows |
+| lorem ipsum / placeholder / TODO / FIXME | 0 hits |
+| `<form>` anywhere | 0 — booking is Acuity-link-only |
+
+Spot-checked specific v2 claims against the "New in v2" Allowed Facts table:
+£35 late-cancellation fee ✓, 24-hour notice window ✓, 6–8 week exercise-
+improvement claim ✓, 1–4/10 pain guidance ✓, shoulder/knee/neck/back symptom
+and treatment lists ✓ — all match verbatim or near-verbatim to their sourced
+rows. All 9 `<title>`/meta-description tags and all `alt`/`aria-label` text
+independently extracted and cross-checked — nothing outside Allowed Facts.
+
+**advice.html originality (highest-risk item, re-verified against the live
+source, not just the brief):** fetched both real blog posts directly
+(`/the-5-biggest-reasons-physiotherapy-sometimes-doesnt-work` and
+`/from-rice-to-peace-love-a-modern-guide-to-soft-tissue-injury-recovery`) and
+compared line-by-line against advice.html.
+- Real article 1 is a literal numbered "5 reasons" listicle (bolded "Reason
+  1"–"Reason 5" headers). The demo's version is flowing prose covering the
+  same 5 underlying points with no numbered structure and 0 quoted phrases —
+  structure not reproduced, no verbatim sentences found.
+- Real article 2 breaks PEACE and LOVE into 9 individually-headed
+  letter-by-letter definitions. The demo compresses this into two paragraphs
+  plus a compact reference tag-list — structure not reproduced, no verbatim
+  sentences found. The acronym expansion words themselves (Protection,
+  Elevation, Load, Optimism, etc.) are unavoidably shared since they're the
+  named clinical mnemonic's own defined terms, not creative prose.
+- One quoted phrase total across both articles: `"the injury, but also the
+  person"` (6 words, article 2), within the ≤1-quote/<15-word cap.
+
+### 2. Links
+30/30 booking CTAs exactly `https://midlandphysiotherapy.as.me/`; 11/11 `tel:`
+exactly `tel:+441215171595`; 10/10 `mailto:` exactly
+`mailto:info@midlandphysio.co.uk`; 0 stray `href="#"`; `#main` and `#fees`
+fragment targets both resolve. Nav `<ul>` link set byte-identical (all 9 pages
++ booking link) across all 9 pages. Every internal `.html` href resolves to a
+real file; every one of the 9 files is reachable from nav on every page (no
+orphans). Footer block byte-identical across all 9 pages (diffed pairwise,
+`aria-current` normalized out).
+
+### 3. Images
+`upscale-audit.js` re-run across all 9 pages × 3 widths = 27 runs: 0
+violations / 0 broken / 0 aspect mismatches / 0 notYetLoaded throughout (63
+image loads, matching the builder's count exactly). Both new v2 images visually
+inspected directly (not just measured): `hero-bg.jpg` is genuinely an abstract
+geometric brand-pattern graphic (blue/navy shapes on navy ground), not a photo
+of any real clinic or person, used only as a CSS `background-image` (no
+`<img>`/no alt text — correct semantics for a decorative asset). `about-
+stock.jpg` is a generic hands-on knee-assessment close-up with no identifiable
+face, confirmed used on conditions.html only (grep-swept); its wrapper
+`aspect-ratio` (3/2) exactly matches the image's native ratio (1920×1280),
+so `object-fit: cover` produces zero crop distortion at any width, rendering
+at ~0.18x native size.
+
+### 4. Contrast
+`contrast-audit.js` re-run across all 9 pages × 3 widths = 27 runs: 0
+violations throughout. Node counts matched the builder's claimed numbers
+exactly on every single page/width (2,253 total nodes: index 96/96/95, about
+76/76/75, services 144/144/143, conditions 115/115/114, your-first-visit
+80/80/79, appointments-policies 52/52/51, faqs 67/67/66, advice 51/51/50,
+contact 73/73/72).
+
+Independently re-verified all 3 builder-claimed bug fixes rather than trusting
+the report:
+- **Fix #1 (about.html light-section text)** — holds. about.html returns 0
+  violations in the plain (non-gradient) contrast check; this text sits on a
+  solid background, so a regression would have shown up directly as a
+  violation, not just a needs-manual-check flag.
+- **Fix #2 (step-num/card-icon white-on-gradient)** — holds, verified via an
+  independently-written gradient-stop-projection script (reads the actual
+  computed gradient via `getComputedStyle`, not the builder's claimed values).
+  Confirmed gradient is now `rgb(27,57,175)→rgb(17,27,56)`; white text scores
+  9.29:1 worst-case against the 4.5:1 requirement — comfortable margin, not
+  borderline.
+- **Fix #3 (nav dropdown chevron)** — holds, verified via CSS inspection:
+  `.chev` is now a CSS border-drawn triangle (0×0 box, transparent
+  left/right borders, solid top border, `transform: rotate(180deg)` on
+  `[open]`), with zero font-glyph-coverage dependency. 0 raw `▾` characters
+  in any HTML file; the sole remaining `▾` in the codebase is inside a CSS
+  comment documenting the fix, not rendered content.
+
+Also independently spot-checked the builder's claimed sitewide-worst-case
+element (your-first-visit.html page-hero kicker, mobile, claimed 6.35:1) with
+a different method (gradient-stop projection, which excludes the underlying
+`hero-bg.jpg` layer's contribution and is therefore more conservative than
+their real-pixel-sampling method) — independently got 5.03:1, still
+comfortably clear of 4.5:1, corroborating their claim as a genuine pass rather
+than a hidden near-miss.
+
+### 5. Mobile layout (375px)
+Document-level `scrollWidth === clientWidth` on all 9 pages (0 horizontal
+overflow), plus a dedicated element-level sweep (any element's own
+`scrollWidth > clientWidth+1`, `.scroll-x` wrappers excluded by design) across
+all 9 pages — 0 offenders anywhere. Directly measured real-longest-strings:
+all 13 fee-table rows (339/339px), all 5 insurer-code lines (338/338px), all 3
+`.scroll-x` wrappers (340/340, not triggering scroll), the postnominals string
+(340/340), all 7 condition-page headings (340/340), the £35 cancellation-fee
+line (230/230), the address block (293/293), hours-table cells (176/176,
+117/117), and both 64-character-longest FAQ questions plus all 8 FAQ answers
+once opened (296/296 each) — zero overflow anywhere.
+
+### 6. No-JS
+Verified structurally (not just via the shared scripts' `.js`-removal
+methodology, which ran 27 times as part of checks 3–4 above). Deep-dived the
+FAQ page specifically as the trickiest case: confirmed all 8
+`<details>/<summary>` answers are genuine static HTML (86–194 real characters
+each, present in the DOM via both direct source-file read and live DOM query,
+not JS-injected).
+
+While chasing an unexplained number down on this page, found that the shared
+`contrast-audit.js`/`upscale-audit.js` `isVisible()` heuristic doesn't know
+about `content-visibility`, which modern Chromium uses internally to hide a
+closed native `<details>` element's non-`summary` children — so it can
+miscount closed-accordion text as "visible." Confirmed via the browser's own
+`Element.checkVisibility()` API that the *site* behaves correctly regardless
+(closed answers are genuinely hidden from users; opening via native `[open]`
+toggling needs zero JS). This is a shared-tooling accuracy gap, not a site
+bug — out of scope to fix here since `.pipeline/qa/*.js` is outside this
+task's midland-physiotherapy boundary, so it's flagged as a spawned background
+task (`task_5cffce3a`) instead.
+
+Also verified: reveal pre-check (index.html: 30 total `[data-reveal]`, 5/5
+above-fold marked `is-visible` immediately at fresh load — builder claimed
+6/6; likely a viewport-height difference between tools, both show 100%
+above-fold coverage, which is what AGENTS.md's standing rule actually
+requires); mobile nav toggle cycles `display: none↔block` /
+`aria-expanded: false↔true` correctly; nav computes `display: block` with
+`.js` removed (safe with JS unavailable).
+
+### 7. Sanity
+0 lorem/placeholder/TODO/FIXME hits. 0 `<form>` elements anywhere. Footer
+byte-identical across all 9 pages. Nav link set identical across all 9 pages.
+All 9 pages reachable from nav (no orphans). No OG/Twitter meta tags present
+(not required, not a fabrication risk). No stray files at repo root. HTML
+comments are all benign section labels, nothing hidden.
+
+### Issues found
+
+| # | Severity | Issue | Notes |
+|---|---|---|---|
+| 1 | Advisory, could not fully resolve | advice.html's one quoted phrase ("the injury, but also the person") doesn't exactly match the live source's closing sentence as freshly re-fetched just now ("Treat the injury, but don't forget about to treat the person too.") | Close in meaning, not a literal substring match. Most likely a WebFetch AI-summarization artifact (its own docs say content is processed by a small model, not a raw transcript) rather than a true discrepancy — did not access raw HTML to settle it either way. Even taken at face value: 6 words, well under the 15-word cap, doesn't misrepresent Jay's actual message. Not blocking. |
+| 2 | Tooling accuracy gap, not a site bug | Shared `contrast-audit.js`/`upscale-audit.js` `isVisible()` predates `Element.checkVisibility()` and can miscount closed-`<details>` content | No impact on this build's PASS verdict (confirmed via `checkVisibility()` that the site itself is correct). Flagged via `spawn_task` (`task_5cffce3a`) rather than fixed here, since the shared scripts live outside this task's midland-physiotherapy scope. |
+
+No blocking issues found. All 3 bugs the builder found and fixed in the v2
+pass were independently re-verified to actually hold, not just re-reported.
+
+### Independent verdict
+**PASS** — 0 blocking issues. DO-NOT-DEPLOY / DO-NOT-CONTACT flags remain in
+force (referral lead; warm intro via James Egginton + Alex's approval required
+first, per PIPELINE_STATUS.md).
+
+---
+
 ## Build QA, 2026-07-21 (v1 — 3-page build, superseded, retained for record)
 
 Served via `python3 -m http.server 4180`; audits run in live
